@@ -1,6 +1,6 @@
 
-CREATE DATABASE coffee_pos;
-USE coffee_pos;
+CREATE DATABASE kasir_cafe;
+USE kasir_cafe;
 
 -- 1. TABEL PETUGAS
 CREATE TABLE petugas (
@@ -59,7 +59,7 @@ CREATE TABLE pembayaran (
 
 -- AKUN PETUGAS DEMO
 INSERT INTO petugas (nama, username, password)
-VALUES ('Admin CoffeePOS', 'admin', MD5('admin123'));
+VALUES ('Admin KasirCafe', 'admin', MD5('admin123'));
 
 -- KATEGORI
 INSERT INTO kategori (nama_kategori) VALUES
