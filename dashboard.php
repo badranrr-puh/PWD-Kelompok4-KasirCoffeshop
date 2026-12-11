@@ -28,12 +28,12 @@ $riwayat = mysqli_query($koneksi, "
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard - CoffeePOS</title>
+    <title>Dashboard - CoffeeShop</title>
     <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
-    <h2>Dashboard CoffeePOS</h2>
+    <h2>Dashboard CoffeeShop</h2>
     <p>Selamat datang, <b><?= $_SESSION['nama']; ?></b>!</p>
 
     <!-- Menu Navigasi -->
