@@ -1,3 +1,5 @@
+DROP DATABASE IF EXISTS coffee_shop;
+DROP DATABASE IF EXISTS coffe_shop;
 CREATE DATABASE IF NOT EXISTS coffee_shop;
 USE coffee_shop;
 
