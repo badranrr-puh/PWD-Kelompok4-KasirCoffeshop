@@ -87,7 +87,6 @@ INSERT INTO kategori (nama_kategori) VALUES
 ('Pastry & Dessert');
 
 -- Data Menu (kategori_id 1=Coffee, 2=Non Coffee, 3=Pastry & Dessert)
-INSERT INTO menu (nama_menu, kategori_id, harga, stok) VALUES
 -- DATA MENU LENGKAP
 INSERT INTO menu (nama_menu, kategori_id, harga, stok) VALUES
 -- Kategori 1: Coffee
