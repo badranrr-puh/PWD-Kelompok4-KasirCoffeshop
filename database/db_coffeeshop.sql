@@ -4,7 +4,7 @@ CREATE DATABASE IF NOT EXISTS db_coffeeshop
 
 USE db_coffeeshop;
 
--- 1. Tabel Petugas: menyimpan data akun kasir yang bisa login
+-- 1. Tabel Petugas: menyimpan data akun kasir
 CREATE TABLE petugas (
   id_petugas INT AUTO_INCREMENT PRIMARY KEY,
   nama_petugas VARCHAR(100) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE menu (
   FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori) ON DELETE CASCADE
 );
 
--- 4. Tabel Transaksi: menyimpan catatan induk setiap penjualan
+-- 4. Tabel Transaksi: menyimpan catatan setiap penjualan
 CREATE TABLE transaksi (
   id_transaksi INT AUTO_INCREMENT PRIMARY KEY,
   id_petugas INT NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE transaksi (
   FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas)
 );
 
--- 5. Tabel Detail Transaksi: menyimpan daftar menu apa saja yang dibeli di tiap nota
+-- 5. Tabel Detail Transaksi: menyimpan daftar menu apa saja yang dibeli
 CREATE TABLE detail_transaksi (
   id_detail INT AUTO_INCREMENT PRIMARY KEY,
   id_transaksi INT NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE pembayaran (
   FOREIGN KEY (id_transaksi) REFERENCES transaksi(id_transaksi) ON DELETE CASCADE
 );
 
--- Data contoh bawaan agar aplikasi langsung punya akun kasir dan menu awal
+-- Contoh agar aplikasi langsung punya akun kasir dan menu awal
 INSERT INTO petugas (nama_petugas, username, password) VALUES 
 ('Bhadra Kasir', 'admin', 'admin123');
 
