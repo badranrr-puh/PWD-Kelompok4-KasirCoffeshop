@@ -38,7 +38,7 @@ $data_kategori = mysqli_query($koneksi, "SELECT * FROM kategori ORDER BY id_kate
 </head>
 <body>
     <header class="navbar">
-        <div class="logo">KopiSenja POS</div>
+        <div class="logo">KopiKipo</div>
         <nav>
             <ul class="menu">
                 <li><a href="index.php">Dashboard</a></li>
