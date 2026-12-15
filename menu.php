@@ -1,227 +1,127 @@
 <?php
-require_once __DIR__ . '/authentication.php';
-require_once __DIR__ . '/includes/layout.php';
-// 1. PROSES HAPUS MENU
-if (isset($_POST['hapus'])) {
-    verify_csrf();
-    $id_menu = (int) $_POST['id_menu'];
-    $stmt = $koneksi->prepare("DELETE FROM menu WHERE id_menu = ?");
-    $stmt->bind_param("i", $id_menu);
-    $stmt->execute();
-    $stmt->close();
-    set_flash('success', 'Menu berhasil dihapus.');
-    header("Location: menu.php");
-    exit;
-}
-// 2. PROSES TAMBAH DAN EDIT MENU
-if (isset($_POST['simpan'])) {
-    verify_csrf();
-    $id_menu = (int) $_POST['id_menu'];
-    $id_kategori = (int) $_POST['id_kategori'];
-    $kode_menu = strtoupper(trim($_POST['kode_menu']));
-    $nama_menu = trim($_POST['nama_menu']);
-    $harga = (float) $_POST['harga'];
-    $stok = (int) $_POST['stok'];
-    // Menentukan status menu
-    $status = $stok > 0 ? 'tersedia' : 'habis';
-    if ($id_menu > 0) {
-        // UPDATE MENU
-        $stmt = $koneksi->prepare(
-            "UPDATE menu SET id_kategori=?, kode_menu=?, nama_menu=?, harga=?, stok=?, status_menu=? WHERE id_menu=?"
-        );
-        $stmt->bind_param(
-            "issdisi",
-            $id_kategori,
-            $kode_menu,
-            $nama_menu,
-            $harga,
-            $stok,
-            $status,
-            $id_menu
-        );
-        $pesan = "Menu berhasil diperbarui.";
-    } else {
-        // INSERT MENU
-        $stmt = $koneksi->prepare(
-            "INSERT INTO menu (id_kategori, kode_menu, nama_menu, harga, stok, status_menu)
-             VALUES (?, ?, ?, ?, ?, ?)"
-        );
-        $stmt->bind_param(
-            "issdis",
-            $id_kategori,
-            $kode_menu,
-            $nama_menu,
-            $harga,
-            $stok,
-            $status
-        );
-        $pesan = "Menu berhasil ditambahkan.";
-    }
-    $stmt->execute();
-    $stmt->close();
-    set_flash('success', $pesan);
-    header("Location: menu.php");
-    exit;
-}
-// 3. MENGAMBIL DATA KATEGORI
-$kategori_list = $koneksi->query(
-    "SELECT * FROM kategori ORDER BY nama_kategori ASC"
-)->fetch_all(MYSQLI_ASSOC);
-// 4. MENGAMBIL DATA MENU YANG AKAN DIEDIT
-$edit_data = null;
-if (isset($_GET['edit'])) {
-    $id = (int) $_GET['edit'];
-    $stmt = $koneksi->prepare(
-        "SELECT * FROM menu WHERE id_menu = ?"
-    );
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $edit_data = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-}
-// 5. FILTER KATEGORI DAN PENCARIAN
-$filter = (int) ($_GET['kategori'] ?? 0);
-$cari = trim($_GET['q'] ?? '');
-$sql = "SELECT menu.*, kategori.nama_kategori
-        FROM menu
-        JOIN kategori ON menu.id_kategori = kategori.id_kategori
-        WHERE 1=1";
-if ($filter > 0) {
-    $sql .= " AND menu.id_kategori = $filter";
-}
-if ($cari !== '') {
-    $cari = $koneksi->real_escape_string($cari);
-    $sql .= " AND (menu.nama_menu LIKE '%$cari%'
-              OR menu.kode_menu LIKE '%$cari%')";
-}
-$sql .= " ORDER BY menu.nama_menu ASC";
-$menu_list = $koneksi->query($sql)->fetch_all(MYSQLI_ASSOC);
-render_header('Daftar Menu', 'menu');
-?>
+require_once "auth.php";
+require_once "koneksi.php";
 
-<div class="grid-split">
-    <!-- FORM TAMBAH DAN EDIT -->
-    <section class="card">
-        <div class="card-header">
-            <h2 class="card-title">
-                <?= $edit_data ? 'Edit Menu' : 'Tambah Menu' ?>
-            </h2>
-        </div>
-        <div class="card-body">
-            <?php if (empty($kategori_list)): ?>
-                <p>Tambahkan kategori terlebih dahulu.</p>
-            <?php else: ?>
-            <form method="POST" action="menu.php">
-                <input type="hidden" name="csrf_token"
-                       value="<?= e(csrf_token()) ?>">
-                <input type="hidden" name="id_menu"
-                       value="<?= (int) ($edit_data['id_menu'] ?? 0) ?>">
-                <label>Kategori</label>
-                <select name="id_kategori" required>
-                    <?php foreach ($kategori_list as $kat): ?>
-                        <option value="<?= $kat['id_kategori'] ?>"
-                            <?= ($edit_data['id_kategori'] ?? '') == $kat['id_kategori'] ? 'selected' : '' ?>>
-                            <?= e($kat['nama_kategori']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <label>Kode Menu</label>
-                <input type="text" name="kode_menu"
-                       value="<?= e($edit_data['kode_menu'] ?? '') ?>"
-                       required>
-                <label>Nama Menu</label>
-                <input type="text" name="nama_menu"
-                       value="<?= e($edit_data['nama_menu'] ?? '') ?>"
-                       required>
-                <label>Harga</label>
-                <input type="number" name="harga"
-                       value="<?= e($edit_data['harga'] ?? '') ?>"
-                       min="1" required>
-                <label>Stok</label>
-                <input type="number" name="stok"
-                       value="<?= e($edit_data['stok'] ?? 20) ?>"
-                       min="0" required>
-                <button type="submit" name="simpan" class="btn btn-primary">
-                    <?= $edit_data ? 'Simpan Perubahan' : 'Tambah Menu' ?>
-                </button>
-                <?php if ($edit_data): ?>
-                    <a href="menu.php" class="btn btn-secondary">Batal</a>
-                <?php endif; ?>
-            </form>
-            <?php endif; ?>
-        </div>
-    </section>
-    <!-- DAFTAR MENU -->
-    <section class="card">
-        <div class="card-header">
-            <h2 class="card-title">Daftar Menu</h2>
-            <form method="GET" action="menu.php">
-                <select name="kategori">
-                    <option value="0">Semua Kategori</option>
-                    <?php foreach ($kategori_list as $kat): ?>
-                        <option value="<?= $kat['id_kategori'] ?>"
-                            <?= $filter == $kat['id_kategori'] ? 'selected' : '' ?>>
-                            <?= e($kat['nama_kategori']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <input type="text" name="q"
-                       placeholder="Cari menu..."
-                       value="<?= e($cari) ?>">
-                <button type="submit">Cari</button>
-            </form>
-        </div>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Nama Menu</th>
-                        <th>Kategori</th>
-                        <th>Harga</th>
-                        <th>Stok</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($menu_list)): ?>
+$pesan = "";
+
+// Tambah Menu
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['tambah'])) {
+    $id_kategori = (int) ($_POST['id_kategori'] ?? 0);
+    $nama_menu   = trim($_POST['nama_menu'] ?? "");
+    $harga       = (int) ($_POST['harga'] ?? 0);
+    $stok        = (int) ($_POST['stok'] ?? 0);
+
+    if (!empty($nama_menu) && $id_kategori > 0 && $harga > 0) {
+        $stmt = mysqli_prepare($koneksi, "INSERT INTO menu (id_kategori, nama_menu, harga, stok) VALUES (?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "isii", $id_kategori, $nama_menu, $harga, $stok);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        $pesan = "Menu baru berhasil ditambahkan.";
+    }
+}
+
+// Hapus Menu
+if (isset($_GET['hapus'])) {
+    $id = (int) $_GET['hapus'];
+    $stmt = mysqli_prepare($koneksi, "DELETE FROM menu WHERE id_menu = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    header("Location: menu.php");
+    exit;
+}
+
+$kategori_list = mysqli_query($koneksi, "SELECT * FROM kategori");
+$menu_list     = mysqli_query($koneksi, "SELECT menu.*, kategori.nama_kategori FROM menu JOIN kategori ON menu.id_kategori = kategori.id_kategori ORDER BY menu.id_menu DESC");
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola Menu - Kasir Coffee Shop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">KopiSenja POS</div>
+        <nav>
+            <ul class="menu">
+                <li><a href="index.php">Dashboard</a></li>
+                <li><a href="kategori.php">Kategori</a></li>
+                <li><a href="menu.php" class="aktif">Menu</a></li>
+                <li><a href="stok.php">Stok</a></li>
+                <li><a href="transaksi.php">Transaksi</a></li>
+                <li><a href="laporan.php">Laporan</a></li>
+                <li><a href="logout.php" class="btn-keluar">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Kelola Daftar Menu</h2>
+        <?php if ($pesan !== "") { echo "<div class='alert-sukses'>$pesan</div>"; } ?>
+
+        <section class="grid-2">
+            <article class="kartu">
+                <h3>Tambah Menu Baru</h3>
+                <form action="menu.php" method="post" onsubmit="return validasiMenu()">
+                    <label for="id_kategori">Kategori</label>
+                    <select id="id_kategori" name="id_kategori">
+                        <option value="">-- Pilih Kategori --</option>
+                        <?php while ($kat = mysqli_fetch_assoc($kategori_list)) { ?>
+                            <option value="<?php echo $kat['id_kategori']; ?>">
+                                <?php echo htmlspecialchars($kat['nama_kategori']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+
+                    <label for="nama_menu">Nama Menu</label>
+                    <input type="text" id="nama_menu" name="nama_menu" placeholder="Contoh: Americano">
+
+                    <label for="harga">Harga (Rp)</label>
+                    <input type="number" id="harga" name="harga" placeholder="Contoh: 18000">
+
+                    <label for="stok">Stok Awal</label>
+                    <input type="number" id="stok" name="stok" value="10">
+
+                    <button type="submit" name="tambah" class="btn-utama">Simpan Menu</button>
+                </form>
+            </article>
+
+            <article class="kartu">
+                <h3>Daftar Menu Tersedia</h3>
+                <table>
+                    <thead>
                         <tr>
-                            <td colspan="7">Belum ada data menu.</td>
+                            <th>Menu</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Aksi</th>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($menu_list as $m): ?>
-                            <tr>
-                                <td><?= e($m['kode_menu']) ?></td>
-                                <td><?= e($m['nama_menu']) ?></td>
-                                <td><?= e($m['nama_kategori']) ?></td>
-                                <td><?= e(rupiah($m['harga'])) ?></td>
-                                <td><?= (int) $m['stok'] ?></td>
-                                <td>
-                                    <?= $m['stok'] > 0 ? 'Tersedia' : 'Habis' ?>
-                                </td>
-                                <td>
-                                    <a href="menu.php?edit=<?= $m['id_menu'] ?>">
-                                        Edit
-                                    </a>
-                                    <form method="POST" action="menu.php"
-                                          style="display:inline;"
-                                          onsubmit="return confirm('Hapus menu ini?')">
-                                        <input type="hidden" name="csrf_token"
-                                               value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="id_menu"
-                                               value="<?= $m['id_menu'] ?>">
-                                        <button type="submit" name="hapus">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
-</div>
-<?php render_footer(); ?>
+                    </thead>
+                    <tbody>
+                        <?php while ($m = mysqli_fetch_assoc($menu_list)) { ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($m['nama_menu']); ?></td>
+                            <td><?php echo htmlspecialchars($m['nama_kategori']); ?></td>
+                            <td>Rp <?php echo number_format($m['harga'], 0, ',', '.'); ?></td>
+                            <td><?php echo $m['stok']; ?></td>
+                            <td>
+                                <a href="menu.php?hapus=<?php echo $m['id_menu']; ?>" 
+                                   class="btn-hapus" onclick="return confirm('Hapus menu ini?')">Hapus</a>
+                            </td>
+                        </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sistem Kasir Coffee Shop</p>
+    </footer>
+    <script src="js/script.js"></script>
+</body>
+</html>
