@@ -1,12 +1,16 @@
 <?php
-$host = "localhost:3306";
-$user = "root";
-$pass = "";
-$db   = "coffee_shop";
+// Mematikan exception otomatis agar error ditangani dengan if
+mysqli_report(MYSQLI_REPORT_OFF);
 
-$koneksi = mysqli_connect($host, $user, $pass, $db);
+$host     = "localhost";
+$username = "root";
+$password = "";
+$database = "db_coffeeshop";
+
+$koneksi = mysqli_connect($host, $username, $password, $database);
 
 if (!$koneksi) {
-    die("Koneksi gagal: " . mysqli_connect_error());
+    die("Koneksi database gagal: " . htmlspecialchars(mysqli_connect_error()));
 }
-?>
+
+mysqli_set_charset($koneksi, "utf8mb4");
