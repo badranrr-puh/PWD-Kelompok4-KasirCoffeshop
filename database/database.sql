@@ -1,77 +1,72 @@
+CREATE DATABASE IF NOT EXISTS db_coffeeshop
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
 
-CREATE DATABASE kasir_cafe;
-USE kasir_cafe;
+USE db_coffeeshop;
 
--- 1. TABEL PETUGAS
+-- 1. Tabel Petugas: menyimpan data akun kasir yang bisa login
 CREATE TABLE petugas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nama VARCHAR(100) NOT NULL,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL
+  id_petugas INT AUTO_INCREMENT PRIMARY KEY,
+  nama_petugas VARCHAR(100) NOT NULL,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL
 );
 
--- 2. TABEL KATEGORI
+-- 2. Tabel Kategori: menyimpan pengelompokan menu (misal: Kopi, Non-Kopi)
 CREATE TABLE kategori (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nama_kategori VARCHAR(100) NOT NULL
+  id_kategori INT AUTO_INCREMENT PRIMARY KEY,
+  nama_kategori VARCHAR(50) NOT NULL
 );
 
--- 3. TABEL MENU
+-- 3. Tabel Menu: menyimpan daftar produk, harga, dan sisa stok
 CREATE TABLE menu (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nama_menu VARCHAR(100) NOT NULL,
-    kategori_id INT NOT NULL,
-    harga INT NOT NULL,
-    stok INT NOT NULL,
-    FOREIGN KEY (kategori_id) REFERENCES kategori(id)
+  id_menu INT AUTO_INCREMENT PRIMARY KEY,
+  id_kategori INT NOT NULL,
+  nama_menu VARCHAR(100) NOT NULL,
+  harga INT NOT NULL,
+  stok INT NOT NULL DEFAULT 0,
+  FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori) ON DELETE CASCADE
 );
 
--- 4. TABEL TRANSAKSI
+-- 4. Tabel Transaksi: menyimpan catatan induk setiap penjualan
 CREATE TABLE transaksi (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tanggal DATETIME DEFAULT CURRENT_TIMESTAMP,
-    petugas_id INT NOT NULL,
-    total INT NOT NULL,
-    FOREIGN KEY (petugas_id) REFERENCES petugas(id)
+  id_transaksi INT AUTO_INCREMENT PRIMARY KEY,
+  id_petugas INT NOT NULL,
+  tanggal DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  total_bayar INT NOT NULL,
+  FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas)
 );
 
--- 5. TABEL DETAIL TRANSAKSI
+-- 5. Tabel Detail Transaksi: menyimpan daftar menu apa saja yang dibeli di tiap nota
 CREATE TABLE detail_transaksi (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    transaksi_id INT NOT NULL,
-    menu_id INT NOT NULL,
-    jumlah INT NOT NULL,
-    harga INT NOT NULL,
-    subtotal INT NOT NULL,
-    FOREIGN KEY (transaksi_id) REFERENCES transaksi(id),
-    FOREIGN KEY (menu_id) REFERENCES menu(id)
+  id_detail INT AUTO_INCREMENT PRIMARY KEY,
+  id_transaksi INT NOT NULL,
+  id_menu INT NOT NULL,
+  jumlah INT NOT NULL,
+  subtotal INT NOT NULL,
+  FOREIGN KEY (id_transaksi) REFERENCES transaksi(id_transaksi) ON DELETE CASCADE,
+  FOREIGN KEY (id_menu) REFERENCES menu(id_menu)
 );
 
--- 6. TABEL PEMBAYARAN
+-- 6. Tabel Pembayaran: menyimpan metode bayar, nominal uang, dan kembalian
 CREATE TABLE pembayaran (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    transaksi_id INT NOT NULL,
-    metode VARCHAR(30) NOT NULL,
-    jumlah_bayar INT NOT NULL,
-    kembalian INT DEFAULT 0,
-    FOREIGN KEY (transaksi_id) REFERENCES transaksi(id)
+  id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,
+  id_transaksi INT NOT NULL,
+  metode_bayar VARCHAR(30) NOT NULL,
+  jumlah_uang INT NOT NULL,
+  kembalian INT NOT NULL,
+  FOREIGN KEY (id_transaksi) REFERENCES transaksi(id_transaksi) ON DELETE CASCADE
 );
 
--- AKUN PETUGAS DEMO
-INSERT INTO petugas (nama, username, password)
-VALUES ('Admin KasirCafe', 'admin', MD5('admin123'));
+-- Data contoh bawaan agar aplikasi langsung punya akun kasir dan menu awal
+INSERT INTO petugas (nama_petugas, username, password) VALUES 
+('Bhadra Kasir', 'admin', 'admin123');
 
--- KATEGORI
-INSERT INTO kategori (nama_kategori) VALUES
-('Coffee'),
-('Non Coffee'),
-('Food');
+INSERT INTO kategori (nama_kategori) VALUES 
+('Kopi'), ('Non-Kopi'), ('Makanan Ringan');
 
--- DATA MENU
-INSERT INTO menu (nama_menu, kategori_id, harga, stok) VALUES
-('Americano', 1, 15000, 30),
-('Cafe Latte', 1, 20000, 25),
-('Cappuccino', 1, 22000, 20),
-('Matcha Latte', 2, 22000, 20),
-('Chocolate', 2, 18000, 20),
-('Croissant', 3, 17000, 15);
+INSERT INTO menu (id_kategori, nama_menu, harga, stok) VALUES 
+(1, 'Espresso', 15000, 50),
+(1, 'Caffe Latte', 22000, 40),
+(2, 'Matcha Latte', 24000, 30),
+(3, 'Croissant Butter', 18000, 25);
