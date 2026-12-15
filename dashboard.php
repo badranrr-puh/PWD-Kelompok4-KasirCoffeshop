@@ -1,85 +1,61 @@
 <?php
-include "authentication.php";
-include "koneksi.php";
+require_once "auth.php";
+require_once "koneksi.php";
 
-// Hitung ringkasan data
-$q_kategori = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM kategori");
-$jml_kategori = mysqli_fetch_assoc($q_kategori)['total'];
-
-$q_menu = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM menu");
-$jml_menu = mysqli_fetch_assoc($q_menu)['total'];
-
-$q_trx = mysqli_query($koneksi, "SELECT COUNT(*) AS total_trx, SUM(total) AS omzet FROM transaksi WHERE DATE(tanggal) = CURDATE()");
-$data_trx = mysqli_fetch_assoc($q_trx);
-$trx_hari_ini = $data_trx['total_trx'] ?? 0;
-$omzet_hari_ini = $data_trx['omzet'] ?? 0;
-
-// Ambil 5 transaksi terbaru (JOIN petugas & pembayaran)
-$riwayat = mysqli_query($koneksi, "
-    SELECT t.id, t.tanggal, t.total, p.nama, pb.metode
-    FROM transaksi t
-    JOIN petugas p ON t.petugas_id = p.id
-    JOIN pembayaran pb ON t.id = pb.transaksi_id
-    ORDER BY t.tanggal DESC
-    LIMIT 5
-");
+// Mengambil ringkasan data dari database
+$jml_menu      = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM menu"))['total'];
+$jml_transaksi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM transaksi"))['total'];
+$pendapatan    = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(total_bayar) AS total FROM transaksi"))['total'] ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard - CoffeeShop</title>
-    <link rel="stylesheet" href="style/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kasir Coffee Shop</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <header class="navbar">
+        <div class="logo">KopiSenja POS</div>
+        <nav>
+            <ul class="menu">
+                <li><a href="index.php" class="aktif">Dashboard</a></li>
+                <li><a href="kategori.php">Kategori</a></li>
+                <li><a href="menu.php">Menu</a></li>
+                <li><a href="stok.php">Stok</a></li>
+                <li><a href="transaksi.php">Transaksi</a></li>
+                <li><a href="laporan.php">Laporan</a></li>
+                <li><a href="logout.php" class="btn-keluar">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <h2>Dashboard CoffeeShop</h2>
-    <p>Selamat datang, <b><?= $_SESSION['nama']; ?></b>!</p>
+    <main class="container">
+        <section class="hero">
+            <h1>Selamat Datang, <?php echo htmlspecialchars($_SESSION['nama_petugas']); ?>!</h1>
+            <p>Sistem Kasir & Manajemen Inventaris Coffee Shop</p>
+        </section>
 
-    <!-- Menu Navigasi -->
-    <nav>
-        <a href="dashboard.php">Dashboard</a> |
-        <a href="kategori.php">Kategori</a> |
-        <a href="menu.php">Menu</a> |
-        <a href="stok.php">Stok</a> |
-        <a href="transaksi.php">Transaksi</a> |
-        <a href="riwayat_transaksi.php">Riwayat</a> |
-        <a href="laporan.php">Laporan</a> |
-        <a href="logout.php">Logout</a>
-    </nav>
-    <hr>
+        <!-- Grid 3 Kolom untuk Statistik (Modul 4) -->
+        <section class="grid-3">
+            <article class="kartu">
+                <h3>Total Menu</h3>
+                <p class="angka-besar"><?php echo $jml_menu; ?> Item</p>
+            </article>
+            <article class="kartu">
+                <h3>Total Transaksi</h3>
+                <p class="angka-besar"><?php echo $jml_transaksi; ?> Nota</p>
+            </article>
+            <article class="kartu">
+                <h3>Total Pendapatan</h3>
+                <p class="angka-besar">Rp <?php echo number_format($pendapatan, 0, ',', '.'); ?></p>
+            </article>
+        </section>
+    </main>
 
-    <!-- Ringkasan Data -->
-    <h3>Ringkasan Hari Ini</h3>
-    <ul>
-        <li>Total Kategori: <b><?= $jml_kategori; ?></b></li>
-        <li>Total Menu: <b><?= $jml_menu; ?></b></li>
-        <li>Transaksi Hari Ini: <b><?= $trx_hari_ini; ?></b></li>
-        <li>Pendapatan Hari Ini: <b>Rp <?= number_format($omzet_hari_ini, 0, ',', '.'); ?></b></li>
-    </ul>
-
-    <!-- Tabel Transaksi Terbaru -->
-    <h3>Transaksi Terbaru</h3>
-    <table border="1" cellpadding="8" cellspacing="0">
-        <tr>
-            <th>No</th>
-            <th>Tanggal</th>
-            <th>Kasir</th>
-            <th>Metode</th>
-            <th>Total</th>
-            <th>Aksi</th>
-        </tr>
-        <?php $no = 1; while ($row = mysqli_fetch_assoc($riwayat)): ?>
-        <tr>
-            <td><?= $no++; ?></td>
-            <td><?= $row['tanggal']; ?></td>
-            <td><?= $row['nama']; ?></td>
-            <td><?= $row['metode']; ?></td>
-            <td>Rp <?= number_format($row['total'], 0, ',', '.'); ?></td>
-            <td><a href="detail_transaksi.php?id=<?= $row['id']; ?>">Detail</a></td>
-        </tr>
-        <?php endwhile; ?>
-    </table>
-
+    <footer>
+        <p>&copy; 2026 Sistem Kasir Coffee Shop - Pemrograman Web</p>
+    </footer>
 </body>
 </html>
