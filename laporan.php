@@ -15,7 +15,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
 </head>
 <body>
     <header class="navbar">
-        <div class="logo">KopiSenja POS</div>
+        <div class="logo">KopiKipo</div>
         <nav>
             <ul class="menu">
                 <li><a href="index.php">Dashboard</a></li>
