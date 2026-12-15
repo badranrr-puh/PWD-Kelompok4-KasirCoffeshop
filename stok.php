@@ -1,180 +1,106 @@
 <?php
-require_once __DIR__ . '/authentication.php';
-require_once __DIR__ . '/includes/layout.php';
+require_once "auth.php";
+require_once "koneksi.php";
 
-// 1. PROSES UPDATE STOK
-if (isset($_POST['simpan'])) {
-    verify_csrf();
-    $id_menu = (int) $_POST['id_menu'];
-    $jumlah = (int) $_POST['jumlah'];
-    $mode = $_POST['mode'];
+$pesan = "";
 
-    if ($mode == 'tambah') {
-        // Menambahkan stok lama dengan jumlah baru
-        if ($jumlah <= 0) {
-            set_flash('danger', 'Jumlah stok harus lebih dari 0.');
-        } else {
-            $stmt = $koneksi->prepare(
-                "UPDATE menu SET stok = stok + ?, status_menu = 'tersedia'
-                 WHERE id_menu = ?"
-            );
+// Update Tambah Stok
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $id_menu      = (int) ($_POST['id_menu'] ?? 0);
+    $tambah_stok  = (int) ($_POST['tambah_stok'] ?? 0);
 
-            $stmt->bind_param("ii", $jumlah, $id_menu);
-            $stmt->execute();
-            $stmt->close();
-            set_flash('success', 'Stok berhasil ditambahkan.');
-        }
-
-    } elseif ($mode == 'set') {
-        // Mengganti stok dengan jumlah yang baru
-        if ($jumlah < 0) {
-            set_flash('danger', 'Stok tidak boleh negatif.');
-        } else {
-            $status = $jumlah > 0 ? 'tersedia' : 'habis';
-            $stmt = $koneksi->prepare(
-                "UPDATE menu SET stok = ?, status_menu = ?
-                 WHERE id_menu = ?"
-            );
-
-            $stmt->bind_param("isi", $jumlah, $status, $id_menu);
-            $stmt->execute();
-            $stmt->close();
-            set_flash('success', 'Stok berhasil diperbarui.');
-        }
+    if ($id_menu > 0 && $tambah_stok > 0) {
+        $stmt = mysqli_prepare($koneksi, "UPDATE menu SET stok = stok + ? WHERE id_menu = ?");
+        mysqli_stmt_bind_param($stmt, "ii", $tambah_stok, $id_menu);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        $pesan = "Stok berhasil diperbarui.";
     }
+}
 
-    header("Location: stok.php");
-    exit;
-}
-// 2. FILTER STOK
-$filter = $_GET['filter'] ?? 'semua';
-$where = "";
-if ($filter == 'menipis') {
-    $where = "WHERE menu.stok > 0 AND menu.stok <= 10";
-} elseif ($filter == 'habis') {
-    $where = "WHERE menu.stok <= 0";
-}
-// 3. MENGAMBIL DATA STOK MENU
-$sql = "SELECT menu.*, kategori.nama_kategori
-        FROM menu
-        JOIN kategori ON menu.id_kategori = kategori.id_kategori
-        $where
-        ORDER BY menu.stok ASC";
-$stok_list = $koneksi->query($sql)->fetch_all(MYSQLI_ASSOC);
-// 4. MENGAMBIL SEMUA MENU UNTUK PILIHAN FORM
-$all_menus = $koneksi->query(
-    "SELECT id_menu, kode_menu, nama_menu, stok FROM menu"
-)->fetch_all(MYSQLI_ASSOC);
-render_header('Kelola Stok Menu', 'stok');
+$menu_list = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY nama_menu ASC");
 ?>
-<div class="grid-split">
-    <!-- FORM UPDATE STOK -->
-    <section class="card">
-        <div class="card-header">
-            <h2 class="card-title">Update Stok</h2>
-        </div>
-        <div class="card-body">
-            <form method="POST" action="stok.php">
-                <input type="hidden" name="csrf_token"
-                       value="<?= e(csrf_token()) ?>">
-                <div class="form-group">
-                    <label>Pilih Menu</label>
-                    <select name="id_menu" class="form-control" required>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola Stok - Kasir Coffee Shop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">KopiSenja POS</div>
+        <nav>
+            <ul class="menu">
+                <li><a href="index.php">Dashboard</a></li>
+                <li><a href="kategori.php">Kategori</a></li>
+                <li><a href="menu.php">Menu</a></li>
+                <li><a href="stok.php" class="aktif">Stok</a></li>
+                <li><a href="transaksi.php">Transaksi</a></li>
+                <li><a href="laporan.php">Laporan</a></li>
+                <li><a href="logout.php" class="btn-keluar">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Manajemen Stok Menu</h2>
+        <?php if ($pesan !== "") { echo "<div class='alert-sukses'>$pesan</div>"; } ?>
+
+        <section class="grid-2">
+            <article class="kartu">
+                <h3>Restock Menu</h3>
+                <form action="stok.php" method="post" onsubmit="return validasiStok()">
+                    <label for="id_menu">Pilih Menu</label>
+                    <select id="id_menu" name="id_menu">
                         <option value="">-- Pilih Menu --</option>
-                        <?php foreach ($all_menus as $menu): ?>
-                            <option value="<?= $menu['id_menu'] ?>">
-                                <?= e($menu['nama_menu']) ?>
-                                (Stok: <?= (int) $menu['stok'] ?>)
+                        <?php 
+                        mysqli_data_seek($menu_list, 0);
+                        while ($m = mysqli_fetch_assoc($menu_list)) { ?>
+                            <option value="<?php echo $m['id_menu']; ?>">
+                                <?php echo htmlspecialchars($m['nama_menu']) . " (Sisa: " . $m['stok'] . ")"; ?>
                             </option>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </select>
-                </div>
-                <div class="form-group">
-                    <label>Metode Pembaruan</label>
-                    <select name="mode" class="form-control">
-                        <option value="tambah">Tambah Stok</option>
-                        <option value="set">Atur Ulang Stok</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Jumlah Stok</label>
-                    <input type="number" name="jumlah"
-                           class="form-control" min="0" required>
-                </div>
-                <button type="submit" name="simpan"
-                        class="btn btn-primary btn-block">
-                    Perbarui Stok
-                </button>
-            </form>
-        </div>
-    </section>
-    <!-- TABEL MONITORING STOK -->
-    <section class="card">
-        <div class="card-header">
-            <h2 class="card-title">
-                Monitoring Stok (<?= count($stok_list) ?> Menu)
-            </h2>
-            <div class="category-pills">
-                <a href="stok.php?filter=semua">Semua</a>
-                <a href="stok.php?filter=menipis">Menipis</a>
-                <a href="stok.php?filter=habis">Habis</a>
-            </div>
-        </div>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Nama Menu</th>
-                        <th>Kategori</th>
-                        <th>Stok</th>
-                        <th>Status</th>
-                        <th>Tambah Stok</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($stok_list)): ?>
+
+                    <label for="tambah_stok">Jumlah Tambah Stok</label>
+                    <input type="number" id="tambah_stok" name="tambah_stok" placeholder="Minimal 1">
+
+                    <button type="submit" class="btn-utama">Tambah Stok</button>
+                </form>
+            </article>
+
+            <article class="kartu">
+                <h3>Status Stok Saat Ini</h3>
+                <table>
+                    <thead>
                         <tr>
-                            <td colspan="6">Tidak ada data stok.</td>
+                            <th>Nama Menu</th>
+                            <th>Sisa Stok</th>
+                            <th>Status</th>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($stok_list as $item): ?>
-                            <tr>
-                                <td><?= e($item['kode_menu']) ?></td>
-                                <td><?= e($item['nama_menu']) ?></td>
-                                <td><?= e($item['nama_kategori']) ?></td>
-                                <td><?= (int) $item['stok'] ?></td>
-                                <td>
-                                    <?php if ($item['stok'] <= 0): ?>
-                                        <span class="badge badge-danger">Habis</span>
-                                    <?php elseif ($item['stok'] <= 10): ?>
-                                        <span class="badge badge-warning">Menipis</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-success">Aman</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <form method="POST" action="stok.php">
-                                        <input type="hidden" name="csrf_token"
-                                               value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="id_menu"
-                                               value="<?= $item['id_menu'] ?>">
-                                        <input type="hidden" name="mode"
-                                               value="tambah">
-                                        <input type="number" name="jumlah"
-                                               min="1" placeholder="Jumlah"
-                                               required>
-                                        <button type="submit" name="simpan">
-                                            Tambah
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
-</div>
-<?php render_footer(); ?>
+                    </thead>
+                    <tbody>
+                        <?php 
+                        mysqli_data_seek($menu_list, 0);
+                        while ($m = mysqli_fetch_assoc($menu_list)) { ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($m['nama_menu']); ?></td>
+                            <td><?php echo $m['stok']; ?></td>
+                            <td>
+                                <?php echo ($m['stok'] <= 5) ? "<span class='teks-merah'>Menipis</span>" : "Aman"; ?>
+                            </td>
+                        </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sistem Kasir Coffee Shop</p>
+    </footer>
+    <script src="js/script.js"></script>
+</body>
+</html>
