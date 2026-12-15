@@ -1,27 +1,42 @@
 <?php
 session_start();
-include "koneksi.php";
+require_once "koneksi.php";
 
-if (isset($_SESSION['id'])) {
-    header("Location: dashboard.php");
+// Jika sudah login, langsung arahkan ke dashboard
+if (isset($_SESSION['id_petugas'])) {
+    header("Location: index.php");
     exit;
 }
 
-if (isset($_POST['login'])) {
-    $username = mysqli_real_escape_string($koneksi, $_POST['username']);
-    $password = md5($_POST['password']);
+$error = "";
 
-    $query = mysqli_query($koneksi, "SELECT * FROM petugas WHERE username='$username' AND password='$password'");
-    $data  = mysqli_fetch_assoc($query);
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $username = trim($_POST["username"] ?? "");
+    $password = trim($_POST["password"] ?? "");
 
-    if ($data) {
-        $_SESSION['id']   = $data['id'];
-        $_SESSION['nama'] = $data['nama'];
-
-        header("Location: dashboard.php");
-        exit;
+    if (empty($username) || empty($password)) {
+        $error = "Username dan password wajib diisi.";
     } else {
-        $pesan = "Username atau password salah!";
+        // Menggunakan prepared statement sesuai Modul 10
+        $sql  = "SELECT id_petugas, nama_petugas, password FROM petugas WHERE username = ?";
+        $stmt = mysqli_prepare($koneksi, $sql);
+        mysqli_stmt_bind_param($stmt, "s", $username);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+
+        if ($row = mysqli_fetch_assoc($result)) {
+            if ($password === $row['password']) {
+                $_SESSION['id_petugas']   = $row['id_petugas'];
+                $_SESSION['nama_petugas'] = $row['nama_petugas'];
+                header("Location: index.php");
+                exit;
+            } else {
+                $error = "Password salah.";
+            }
+        } else {
+            $error = "Username tidak ditemukan.";
+        }
+        mysqli_stmt_close($stmt);
     }
 }
 ?>
@@ -29,37 +44,30 @@ if (isset($_POST['login'])) {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Login CoffeePOS</title>
-    <link rel="stylesheet" href="style/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Kasir - Coffee Shop</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="login-page">
+    <main class="login-box">
+        <h1>Login Kasir</h1>
+        <p>Silakan masuk untuk mengelola transaksi.</p>
 
-    <h2>Login CoffeePOS</h2>
+        <?php if ($error !== "") { ?>
+            <div class="alert-gagal"><?php echo htmlspecialchars($error); ?></div>
+        <?php } ?>
 
-    <?php if (isset($pesan)): ?>
-        <p style="color: red;"><?= $pesan; ?></p>
-    <?php endif; ?>
+        <form action="login.php" method="post" onsubmit="return validasiLogin()">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Masukkan username">
 
-    <form method="POST" onsubmit="return validasiLogin()">
-        <input type="text" name="username" id="username" placeholder="Username">
-        <br><br>
-        <input type="password" name="password" id="password" placeholder="Password">
-        <br><br>
-        <button type="submit" name="login">Login</button>
-    </form>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Masukkan password">
 
-    <script>
-        function validasiLogin() {
-            let user = document.getElementById("username").value.trim();
-            let pass = document.getElementById("password").value.trim();
-
-            if (user === "" || pass === "") {
-                alert("Username dan password wajib diisi!");
-                return false;
-            }
-            return true;
-        }
-    </script>
-
+            <button type="submit" class="btn-utama">Masuk</button>
+        </form>
+        <p class="info-kecil">Default: admin / admin123</p>
+    </main>
+    <script src="js/script.js"></script>
 </body>
 </html>
