@@ -17,7 +17,7 @@ $pendapatan    = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(total_bay
 </head>
 <body>
     <header class="navbar">
-        <div class="logo">KopiSenja POS</div>
+        <div class="logo">KopiKipo</div>
         <nav>
             <ul class="menu">
                 <li><a href="index.php" class="aktif">Dashboard</a></li>
