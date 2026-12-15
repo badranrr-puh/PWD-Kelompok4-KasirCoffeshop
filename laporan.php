@@ -2,6 +2,8 @@
 require_once "auth.php";
 require_once "koneksi.php";
 
+/* Menentukan tampilan halaman detail nota atau seluruh riwayat transaksi jika ada 
+ambil nilainya dari parameter GET 'detail', jika tidak ada maka nilai 0 (default). */
 $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
 ?>
 <!DOCTYPE html>
@@ -29,6 +31,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
 
     <main class="container">
         <?php if ($id_detail_transaksi > 0) {
+            // mengabungkan data transaksi, kasir, dan pembayaran untuk informasi utama nota.
             $q_header = mysqli_query($koneksi, "
                 SELECT t.id_transaksi, t.tanggal, t.total_bayar,
                        p.nama_petugas, pb.metode_bayar, pb.jumlah_uang, pb.kembalian
@@ -39,6 +42,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
             ");
             $header_nota = mysqli_fetch_assoc($q_header);
 
+            // Mengambil rincian item menu yang dibeli pada transaksi ini.
             $q_items = mysqli_query($koneksi, "
                 SELECT m.nama_menu, m.harga, d.jumlah, d.subtotal
                 FROM detail_transaksi d
@@ -97,6 +101,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
             </article>
 
         <?php } else {
+            // memgambil seluruh riwayat transaksi dari yang terbaru untuk tabel utama.
             $q_riwayat = mysqli_query($koneksi, "
                 SELECT t.id_transaksi, t.tanggal, t.total_bayar,
                        p.nama_petugas, pb.metode_bayar
