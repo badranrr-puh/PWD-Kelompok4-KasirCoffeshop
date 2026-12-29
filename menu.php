@@ -63,3 +63,38 @@ if (isset($_POST['simpan'])) {
     header("Location: menu.php");
     exit;
 }
+// 3. MENGAMBIL DATA KATEGORI
+$kategori_list = $koneksi->query(
+    "SELECT * FROM kategori ORDER BY nama_kategori ASC"
+)->fetch_all(MYSQLI_ASSOC);
+// 4. MENGAMBIL DATA MENU YANG AKAN DIEDIT
+$edit_data = null;
+if (isset($_GET['edit'])) {
+    $id = (int) $_GET['edit'];
+    $stmt = $koneksi->prepare(
+        "SELECT * FROM menu WHERE id_menu = ?"
+    );
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $edit_data = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+}
+// 5. FILTER KATEGORI DAN PENCARIAN
+$filter = (int) ($_GET['kategori'] ?? 0);
+$cari = trim($_GET['q'] ?? '');
+$sql = "SELECT menu.*, kategori.nama_kategori
+        FROM menu
+        JOIN kategori ON menu.id_kategori = kategori.id_kategori
+        WHERE 1=1";
+if ($filter > 0) {
+    $sql .= " AND menu.id_kategori = $filter";
+}
+if ($cari !== '') {
+    $cari = $koneksi->real_escape_string($cari);
+    $sql .= " AND (menu.nama_menu LIKE '%$cari%'
+              OR menu.kode_menu LIKE '%$cari%')";
+}
+$sql .= " ORDER BY menu.nama_menu ASC";
+$menu_list = $koneksi->query($sql)->fetch_all(MYSQLI_ASSOC);
+render_header('Daftar Menu', 'menu');
+?>
