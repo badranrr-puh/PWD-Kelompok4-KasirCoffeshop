@@ -28,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($password === $row['password']) {
                 $_SESSION['id_petugas']   = $row['id_petugas'];
                 $_SESSION['nama_petugas'] = $row['nama_petugas'];
-                header("Location: index.php");
+                header("Location: dashboard.php");
                 exit;
             } else {
                 $error = "Password salah.";
