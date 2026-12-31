@@ -53,9 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <!-- Panel Kiri: Branding Coffee Shop -->
         <section class="login-brand">
             <div class="brand-icon">☕</div>
-        <h1>Login Kasir</h1>
-        <p>Silakan masuk untuk mengelola transaksi.</p>
-
+        
         <!-- Panel Kanan: Form Login -->
         <section class="login-form-area">
             <h2>Selamat Datang</h2>
