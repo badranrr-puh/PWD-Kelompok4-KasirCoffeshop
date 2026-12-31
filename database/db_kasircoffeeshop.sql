@@ -60,7 +60,9 @@ CREATE TABLE pembayaran (
 
 -- Contoh agar aplikasi langsung punya akun kasir dan menu awal
 INSERT INTO petugas (nama_petugas, username, password) VALUES 
-('Bhadra Kasir', 'admin', 'admin123');
+('Bhadra Kasir', 'admin', 'admin123'),
+('Tata', 'kasir1', 'kasir123'),
+('Maulia', 'kaisr2', 'kasir456');
 
 INSERT INTO kategori (nama_kategori) VALUES 
 ('Kopi'), ('Non-Kopi'), ('Makanan Ringan');
