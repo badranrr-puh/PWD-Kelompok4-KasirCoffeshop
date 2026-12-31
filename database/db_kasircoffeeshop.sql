@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS db_coffeeshop
+CREATE DATABASE IF NOT EXISTS db_kasircoffeeshop
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
-USE db_coffeeshop;
+USE db_kasircoffeeshop;
 
 -- 1. Tabel Petugas: menyimpan data akun kasir
 CREATE TABLE petugas (
