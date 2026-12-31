@@ -1,5 +1,6 @@
 <?php
-require_once _DIR_ . '/auth.php';
+require_once "auth.php";
+require_once "koneksi.php";
 // 1. PROSES HAPUS MENU
 if (isset($_POST['hapus'])) {
     verify_csrf();
