@@ -4,7 +4,7 @@ require_once "koneksi.php";
 
 // Jika sudah login, langsung arahkan ke dashboard
 if (isset($_SESSION['id_petugas'])) {
-    header("Location: index.php");
+    header("Location: dashboard.php");
     exit;
 }
 
