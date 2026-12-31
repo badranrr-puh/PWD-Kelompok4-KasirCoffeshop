@@ -71,4 +71,6 @@ INSERT INTO menu (id_kategori, nama_menu, harga, stok) VALUES
 (1, 'Espresso', 15000, 50),
 (1, 'Caffe Latte', 22000, 40),
 (2, 'Matcha Latte', 24000, 30),
-(3, 'Croissant Butter', 18000, 25);
+(2, 'Jasmine Tea', 18000, 20),
+(3, 'Croissant Butter', 18000, 25),
+(3, 'Donuts', 15000, 25);
