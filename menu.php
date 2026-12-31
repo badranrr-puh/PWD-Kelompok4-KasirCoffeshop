@@ -1,6 +1,5 @@
 <?php
-require_once _DIR_ . '/authentication.php';
-require_once _DIR_ . '/includes/layout.php';
+require_once _DIR_ . '/auth.php';
 // 1. PROSES HAPUS MENU
 if (isset($_POST['hapus'])) {
     verify_csrf();
