@@ -283,37 +283,65 @@ th {
 }
 
 /* Tata letak terpusat halaman login dan bagian footer bawah. */
+/* Halaman login split-card & footer */
 .login-page {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
+    padding: 20px;
+    background: #F6F0E3;
 }
 
-.login-box {
-    background-color: #FFFFFF;
-    width: 360px;
-    padding: 25px;
-    border-radius: 8px;
+.login-card {
+    display: flex;
+    width: 100%;
+    max-width: 760px;
+    background: #FFFFFF;
     border: 1px solid #C4892B;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(19, 45, 53, 0.12);
 }
 
-.info-kecil {
+.login-brand {
+    flex: 1;
+    background: #132D35;
+    color: #F6F0E3;
+    padding: 35px 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-right: 4px solid #E1B43E;
+}
+
+.brand-icon { font-size: 44px; margin-bottom: 10px; }
+.login-brand h1 { color: #E1B43E; margin-bottom: 6px; }
+.login-form-area { flex: 1.1; padding: 35px 30px; }
+.login-form-area h2 { color: #132D35; margin-bottom: 4px; }
+.subjudul { font-size: 13px; color: #1F4E5A; margin-bottom: 16px; }
+.btn-login { width: 100%; padding: 10px; font-weight: bold; }
+
+.login-hint, .info-kecil {
+    margin-top: 14px;
+    padding: 8px;
+    background: #F6F0E3;
+    border-radius: 6px;
     font-size: 12px;
     color: #1F4E5A;
-    margin-top: 12px;
     text-align: center;
 }
 
 footer {
-    background-color: #132D35;
+    background: #132D35;
     color: #F6F0E3;
     text-align: center;
     padding: 15px;
     margin-top: 40px;
     font-size: 14px;
 }
-
 /* Tumpuk navigasi dan grid kolom pada layar tablet maupun ponsel. */
 @media (max-width: 768px) {
     .navbar, .menu {
