@@ -1,4 +1,5 @@
 <?php
+//mengkoneksikan file dengan authenticate dan koneksi database
 require_once "auth.php";
 require_once "koneksi.php";
 
@@ -31,7 +32,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
 
     <main class="container">
         <?php if ($id_detail_transaksi > 0) {
-            // mengabungkan data transaksi, kasir, dan pembayaran untuk informasi nota.
+            // mengambil data transaksi, kasir, dan pembayaran untuk informasi nota.
             $q_header = mysqli_query($koneksi, "
                 SELECT t.id_transaksi, t.tanggal, t.total_bayar,
                        p.nama_petugas, pb.metode_bayar, pb.jumlah_uang, pb.kembalian
@@ -50,6 +51,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
                 WHERE d.id_transaksi = $id_detail_transaksi
             ");
         ?>
+        <!--Tampilan Detail Nota Transaksi-->
             <article class="kartu">
                 <div class="header-flex">
                     <h2>Detail Transaksi #<?php echo $id_detail_transaksi; ?></h2>
@@ -61,6 +63,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
                     <p><strong>Kasir:</strong> <?php echo htmlspecialchars($header_nota['nama_petugas']); ?></p>
                     <p><strong>Metode Pembayaran:</strong> <?php echo htmlspecialchars($header_nota['metode_bayar']); ?></p>
 
+                    <!--Tampilan daftar item, ringkasan total dan kembalian-->
                     <table style="margin-top: 15px;">
                         <thead>
                             <tr>
@@ -111,6 +114,7 @@ $id_detail_transaksi = isset($_GET['detail']) ? (int) $_GET['detail'] : 0;
                 ORDER BY t.id_transaksi DESC
             ");
         ?>
+            <!-- Tampilan daftar seluruh transaksi-->
             <article class="kartu">
                 <h2>Riwayat Laporan Transaksi</h2>
                 <table>
