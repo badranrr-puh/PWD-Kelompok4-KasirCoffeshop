@@ -1,9 +1,9 @@
--- Membuat database db_coffeeshop
-CREATE DATABASE IF NOT EXISTS db_coffeeshop
+-- Membuat database db_kasircoffeeshop
+CREATE DATABASE IF NOT EXISTS db_kasircoffeeshop
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
-USE db_coffeeshop;
+USE db_kasircoffeeshop;
 
 -- 1. Tabel Petugas
 CREATE TABLE petugas (
@@ -61,7 +61,9 @@ CREATE TABLE pembayaran (
 
 -- Data Awal (Dummy Data)
 INSERT INTO petugas (nama_petugas, username, password) VALUES 
-('Bhadra Kasir', 'admin', 'admin123');
+('Bhadra Kasir', 'admin', 'admin123'),
+('Tata', 'kasir1', 'kasir123'),
+('Maulia', 'kasir2', 'kasir456');
 
 INSERT INTO kategori (nama_kategori) VALUES 
 ('Kopi'), ('Non-Kopi'), ('Makanan Ringan');
@@ -70,4 +72,6 @@ INSERT INTO menu (id_kategori, nama_menu, harga, stok) VALUES
 (1, 'Espresso', 15000, 50),
 (1, 'Caffe Latte', 22000, 40),
 (2, 'Matcha Latte', 24000, 30),
-(3, 'Croissant Butter', 18000, 25);
+(2, 'Jasmine Tea', 18000, 20),
+(3, 'Croissant Butter', 18000, 25),
+(3, 'Donuts', 15000, 25);

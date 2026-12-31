@@ -5,7 +5,7 @@ mysqli_report(MYSQLI_REPORT_OFF);
 $host     = "localhost";
 $username = "root";
 $password = "";
-$database = "db_coffeeshop";
+$database = "db_kasircoffeeshop";
 
 $koneksi = mysqli_connect($host, $username, $password, $database);
 
