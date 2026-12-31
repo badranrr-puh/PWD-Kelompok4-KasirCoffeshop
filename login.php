@@ -4,7 +4,7 @@ require_once "koneksi.php";
 
 // Jika sudah login, langsung arahkan ke dashboard
 if (isset($_SESSION['id_petugas'])) {
-    header("Location: index.php");
+    header("Location: dashboard.php");
     exit;
 }
 
@@ -28,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($password === $row['password']) {
                 $_SESSION['id_petugas']   = $row['id_petugas'];
                 $_SESSION['nama_petugas'] = $row['nama_petugas'];
-                header("Location: index.php");
+                header("Location: dashboard.php");
                 exit;
             } else {
                 $error = "Password salah.";
@@ -49,9 +49,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-page">
-    <main class="login-box">
+    <main class="login-card">
+        <!-- Panel Kiri: Branding Coffee Shop -->
+        <section class="login-brand">
+            <div class="brand-icon">☕</div>
         <h1>Login Kasir</h1>
         <p>Silakan masuk untuk mengelola transaksi.</p>
+
+        <!-- Panel Kanan: Form Login -->
+        <section class="login-form-area">
+            <h2>Selamat Datang</h2>
+            <p class="subjudul">Masuk menggunakan akun kasir untuk mulai bertugas.</p>
 
         <?php if ($error !== "") { ?>
             <div class="alert-gagal"><?php echo htmlspecialchars($error); ?></div>
@@ -66,7 +74,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <button type="submit" class="btn-utama">Masuk</button>
         </form>
-        <p class="info-kecil">Default: admin / admin123</p>
+        <div class="login-hint">
+            Akun: <strong>admin</strong> / <code>admin123</code> &bull; <strong>kasir1</strong> / <code>kasir123</code> &bull; <strong>kasir2</strong> / <code>kasir456</code>
+            </div>
     </main>
     <script src="js/script.js"></script>
 </body>
