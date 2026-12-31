@@ -53,6 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <!-- Panel Kiri: Branding Coffee Shop -->
         <section class="login-brand">
             <div class="brand-icon">☕</div>
+        </section>
         
         <!-- Panel Kanan: Form Login -->
         <section class="login-form-area">
